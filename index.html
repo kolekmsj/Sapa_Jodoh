@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SapaJodoh - Chat, Call, VC, Live, Gift & Owner Panel</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">💘 SapaJodoh</div>
+    <div class="header-right">
+      <span id="coin-balance-badge" class="coin-pill" onclick="openTopUpSheet()">🪙 500 Koin</span>
+      <span id="backend-badge" class="mode-badge">Demo Lokal</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- TAB 1: PERJODOHAN ACAK & SALING SAPA -->
+    <section id="tab-match" class="tab-section active">
+      <div class="card radar-box">
+        <div id="radar-icon" class="radar-circle">💞</div>
+        <h2 id="match-status-title" style="margin-bottom: 6px;">Cari Pasangan & Teman Baru</h2>
+        <p id="match-status-desc" style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px;">
+          Tekan tombol di bawah untuk perjodohan acak & mulai saling sapa secara instan.
+        </p>
+        <button id="btn-find-match" class="btn btn-primary" onclick="startRandomMatch()">
+          🎲 Mulai Perjodohan Acak
+        </button>
+      </div>
+
+      <!-- Hasil Match Card -->
+      <div id="matched-profile-card" class="card" style="display: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div id="match-avatar" class="avatar">👩</div>
+            <div>
+              <h3 id="match-name">Nadia, 24</h3>
+              <p id="match-bio" style="font-size: 0.82rem; color: var(--text-muted);">Surabaya • Suka kopi & jalan sore</p>
+            </div>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="openGiftDrawer('chat')">🎁 Gift</button>
+        </div>
+
+        <p style="font-size: 0.8rem; color: #f472b6; font-weight: 600;">⚡ Sapaan Cepat (Ice-Breaker):</p>
+        <div class="sapa-chips">
+          <span class="chip" onclick="sendQuickGreeting('Hai salam kenal! Lagi sibuk apa nih? 👋')">Hai salam kenal! 👋</span>
+          <span class="chip" onclick="sendQuickGreeting('Halo, boleh kenalan lebih dekat? 😊')">Boleh kenalan? 😊</span>
+          <span class="chip" onclick="sendQuickGreeting('Yuk ngobrol lewat Call atau VC! 📞')">Yuk Call / VC! 📞</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px;">
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('chat')">💬 Chat</button>
+          <button class="btn btn-success btn-sm" onclick="startMediaSession('voice')">📞 Call</button>
+          <button class="btn btn-primary btn-sm" onclick="startMediaSession('video')">📹 VC</button>
+        </div>
+      </div>
+
+      <!-- Daftar Online Saling Sapa -->
+      <div class="card">
+        <h3 style="font-size: 0.95rem; margin-bottom: 10px;">🟢 Sedang Online & Siap Disapa</h3>
+        <div id="online-users-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHAT REAL-TIME -->
+    <section id="tab-chat" class="tab-section">
+      <div class="chat-header-bar">
+        <div class="partner-info">
+          <div id="chat-partner-avatar" class="avatar">👩</div>
+          <div>
+            <div id="chat-partner-name" style="font-weight: 700; font-size: 0.95rem;">Nadia</div>
+            <div id="chat-partner-status" style="font-size: 0.75rem; color: var(--success);">● Online</div>
+          </div>
+        </div>
+        <div class="call-actions">
+          <button class="btn btn-gold btn-sm" onclick="openGiftDrawer('chat')">🎁</button>
+          <button class="btn btn-success btn-sm" onclick="startMediaSession('voice')">📞</button>
+          <button class="btn btn-primary btn-sm" onclick="startMediaSession('video')">📹</button>
+        </div>
+      </div>
+
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <div class="chat-input-bar">
+        <input id="chat-input" class="input-field" type="text" placeholder="Ketik pesan sapaan..." onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button class="btn btn-primary" style="width: auto; padding: 0 18px;" onclick="sendMessage()">Kirim</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE STREAMING -->
+    <section id="tab-live" class="tab-section">
+      <div class="card" style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 style="font-size: 1rem;">Siaran Live Sekarang</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Tampil live, ngobrol & terima gift penonton</p>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width: auto;" onclick="startMediaSession('live-host')">
+          🔴 Mulai Live
+        </button>
+      </div>
+
+      <div id="live-rooms-grid" class="live-grid"></div>
+    </section>
+
+    <!-- TAB 4: PROFIL, TOP UP KOIN & PENCAIRAN HOST -->
+    <section id="tab-profile" class="tab-section">
+      <div class="card" style="background: linear-gradient(135deg, #2b1d4c, #1b1630); border-color: rgba(245,158,11,0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <span style="font-size: 0.75rem; color: #fbbf24; font-weight: 700;">SALDO KOIN PENGIRIM</span>
+            <h2 id="profile-coin-display" style="font-size: 1.55rem; margin-top: 2px;">🪙 500 Koin</h2>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="openTopUpSheet()">+ Beli / Isi Koin</button>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <span style="font-size: 0.75rem; color: #38bdf8; font-weight: 700;">PENDAPATAN GIFT (HOST/TALENT)</span>
+            <div id="profile-gift-received" style="font-size: 1.05rem; font-weight: 800; margin-top: 2px;">
+              💎 120 Diamond (Rp 14.400)
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="requestHostWithdraw()">💸 Tarik Dana</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 12px;">👤 Profil Kamu</h3>
+        <div class="form-group">
+          <label>Nama Panggilan</label>
+          <input id="my-name" class="input-field" style="width: 100%;" value="Dony" />
+        </div>
+        <div class="form-group">
+          <label>Usia & Kota</label>
+          <input id="my-bio" class="input-field" style="width: 100%;" value="Surabaya • Cari teman ngobrol" />
+        </div>
+        <div class="form-group">
+          <label>Jenis Kelamin</label>
+          <select id="my-gender" class="input-field" style="width: 100%;">
+            <option value="Pria">Pria</option>
+            <option value="Wanita">Wanita</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Simpan Profil</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 0.95rem; margin-bottom: 8px;">📜 Riwayat Pengiriman Gift</h3>
+        <div id="gift-history-list" style="font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;">
+          Belum ada transaksi gift.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PANEL PEMILIK (OWNER REVENUE & MONETIZATION DASHBOARD) -->
+    <section id="tab-owner" class="tab-section">
+      <!-- Lock Screen PIN Owner -->
+      <div id="owner-lock-box" class="card" style="text-align: center; padding: 26px 16px;">
+        <div style="font-size: 2.5rem; margin-bottom: 10px;">👑</div>
+        <h2 style="margin-bottom: 6px;">Panel Pemilik Aplikasi (Owner)</h2>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+          Masukkan PIN Admin untuk melihat omzet penjualan koin, komisi bagi hasil gift, & mengatur tarif aplikasi.
+        </p>
+        <input id="owner-pin-input" type="password" class="input-field" style="width: 100%; text-align: center; letter-spacing: 4px; margin-bottom: 12px;" placeholder="PIN Default: 123456" />
+        <button class="btn btn-gold" style="width: 100%;" onclick="unlockOwnerPanel()">🔓 Buka Dashboard Pemilik</button>
+      </div>
+
+      <!-- Unlocked Owner Dashboard -->
+      <div id="owner-dashboard-content" style="display: none;">
+        <div class="card" style="background: linear-gradient(135deg, #311b47, #17122b); border-color: rgba(245,158,11,0.4);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-size: 0.82rem; font-weight: 800; color: #fbbf24;">👑 LAPORAN KEUNTUNGAN PEMILIK</span>
+            <button class="btn btn-secondary btn-sm" onclick="lockOwnerPanel()">🔒 Kunci</button>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Total Omzet Top Up Koin</div>
+              <div id="owner-gross-revenue" class="stat-val" style="color: #10b981;">Rp 0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Profit Bersih Komisi Gift</div>
+              <div id="owner-net-profit" class="stat-val" style="color: #fbbf24;">Rp 0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Hak Bagian Host / Talent</div>
+              <div id="owner-host-payable" class="stat-val" style="color: #38bdf8;">Rp 0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Total Transaksi Gift</div>
+              <div id="owner-total-gift-coins" class="stat-val" style="color: #f472b6;">0 Koin</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Bagi Hasil & Kurs Koin -->
+        <div class="card">
+          <h3 style="font-size: 0.98rem; margin-bottom: 12px;">⚙️ Pengaturan Skema Keuntungan</h3>
+          <div class="form-group">
+            <label>Harga 1 Koin (dalam Rupiah)</label>
+            <input id="cfg-coin-price" type="number" class="input-field" style="width: 100%;" value="200" />
+          </div>
+          <div class="form-group">
+            <label>Persentase Keuntungan Pemilik Aplikasi (%)</label>
+            <input id="cfg-owner-share" type="number" min="10" max="90" class="input-field" style="width: 100%;" value="40" />
+            <small id="cfg-share-preview" style="color: #94a3b8; font-size: 0.75rem;">
+              Skema saat ini: Pemilik 40% • Host/Penerima Gift 60%
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Rekening / QRIS Penerima Top Up Pemilik</label>
+            <input id="cfg-payment-info" type="text" class="input-field" style="width: 100%;" />
+          </div>
+          <div class="form-group">
+            <label>Ubah PIN Admin Pemilik</label>
+            <input id="cfg-owner-pin" type="text" class="input-field" style="width: 100%;" value="123456" />
+          </div>
+          <button class="btn btn-primary" onclick="saveOwnerSettings()">💾 Simpan Aturan Bisnis</button>
+        </div>
+
+        <!-- Antrean Verifikasi Top Up & Withdraw -->
+        <div class="card">
+          <h3 style="font-size: 0.95rem; margin-bottom: 8px;">📥 Permintaan Top Up & Pencairan (Withdraw)</h3>
+          <div id="owner-requests-list" style="font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+            Belum ada permintaan transaksi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OVERLAY FULLSCREEN: VOICE CALL / VIDEO CALL / LIVE -->
+  <div id="media-overlay" class="overlay-screen">
+    <div class="video-stage">
+      <video id="local-video-preview" autoplay playsinline muted></video>
+      <div id="voice-call-placeholder" style="text-align: center; z-index: 2; display: none;">
+        <div id="overlay-avatar" class="avatar" style="width: 96px; height: 96px; font-size: 2.5rem; margin: 0 auto 14px;">👩</div>
+        <h2 id="overlay-title">Nadia</h2>
+        <p id="overlay-subtitle" style="color: var(--text-muted); margin-top: 6px;">Menghubungkan panggilan...</p>
+      </div>
+    </div>
+
+    <div class="overlay-top" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span id="session-badge" class="mode-badge" style="background: rgba(239,68,68,0.85); color: #fff;">🔴 LIVE / VC</span>
+        <span id="overlay-gift-counter" class="coin-pill">🎁 0 Koin</span>
+      </div>
+      <span id="call-timer" style="font-weight: 700; background: rgba(0,0,0,0.5); padding: 4px 10px; border-radius: 10px;">00:00</span>
+    </div>
+
+    <div class="overlay-bottom">
+      <div id="session-feed-box" style="background: rgba(0,0,0,0.48); border-radius: 14px; padding: 10px; max-height: 165px; overflow-y: auto;">
+        <div id="session-comments-list" style="font-size: 0.82rem; display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px;"></div>
+        <div id="live-input-row" style="display: flex; gap: 6px;">
+          <input id="live-comment-input" class="input-field" style="padding: 8px 10px; font-size: 0.82rem;" placeholder="Tulis pesan / sapaan..." onkeypress="if(event.key==='Enter') sendLiveComment()" />
+          <button class="btn btn-primary btn-sm" onclick="sendLiveComment()">Kirim</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <button id="btn-toggle-mic" class="round-btn" style="background: rgba(255,255,255,0.2);" onclick="toggleMic()">🎙️</button>
+        <button id="btn-toggle-cam" class="round-btn" style="background: rgba(255,255,255,0.2);" onclick="toggleCam()">📷</button>
+        <button class="round-btn gift-trigger-btn" title="Kirim Gift" onclick="openGiftDrawer('session')">🎁</button>
+        <button class="round-btn" style="background: var(--danger);" onclick="endMediaSession()">📵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIFT DRAWER PANEL (UNTUK LIVE, VC, CALL & CHAT) -->
+  <div id="gift-drawer" class="bottom-sheet">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h3 style="font-size: 1rem;">🎁 Kirim Gift Spesial</h3>
+        <p id="gift-target-label" style="font-size: 0.78rem; color: var(--text-muted);">Untuk: Nadia</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span id="drawer-coin-balance" class="coin-pill">🪙 500</span>
+        <button class="btn btn-secondary btn-sm" onclick="closeGiftDrawer()">✕</button>
+      </div>
+    </div>
+
+    <div id="gift-catalog-grid" class="gift-grid"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+      <span style="font-size: 0.74rem; color: var(--text-muted);">Klik item gift untuk langsung mengirim</span>
+      <button class="btn btn-gold btn-sm" onclick="closeGiftDrawer(); openTopUpSheet();">+ Beli Koin</button>
+    </div>
+  </div>
+
+  <!-- TOP UP KOIN SHEET (PEMBELIAN KOIN OLEH USER -> OMZET PEMILIK) -->
+  <div id="topup-sheet" class="bottom-sheet">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <div>
+        <h3 style="font-size: 1rem;">🪙 Paket Top Up Koin</h3>
+        <p style="font-size: 0.76rem; color: var(--text-muted);">Pilih paket koin untuk kirim gift di Live, VC & Call</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeTopUpSheet()">✕</button>
+    </div>
+
+    <div id="topup-packages-grid" class="topup-grid"></div>
+
+    <div style="background: var(--bg-input); padding: 10px 12px; border-radius: 12px; font-size: 0.76rem; color: #cbd5e1; margin-top: 6px;">
+      💳 <b>Tujuan Pembayaran Pemilik:</b><br/>
+      <span id="topup-payment-dest">QRIS / BCA 1234567890 a.n. Dony Fachrurozi</span>
+    </div>
+  </div>
+
+  <!-- ANIMASI GIFT MELAYANG -->
+  <div id="gift-animation-stage" class="gift-animation-stage"></div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="match" onclick="switchTab('match')">
+      <span class="nav-icon">💘</span>
+      <span>Jodoh</span>
+    </button>
+    <button class="nav-item" data-tab="chat" onclick="switchTab('chat')">
+      <span class="nav-icon">💬</span>
+      <span>Chat</span>
+    </button>
+    <button class="nav-item" data-tab="live" onclick="switchTab('live')">
+      <span class="nav-icon">📺</span>
+      <span>Live</span>
+    </button>
+    <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profil</span>
+    </button>
+    <button class="nav-item" data-tab="owner" onclick="switchTab('owner')">
+      <span class="nav-icon">👑</span>
+      <span>Owner</span>
+    </button>
+  </nav>
+
+  <!-- Firebase & Agora Web SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.2.js"></script>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
