@@ -1,0 +1,9 @@
+{
+  "appId": "com.sapajodoh.dating",
+  "appName": "SapaJodoh",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
