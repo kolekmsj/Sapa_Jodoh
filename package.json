@@ -1,7 +1,7 @@
 {
   "name": "sapajodoh-dating-apk",
-  "version": "1.0.0",
-  "description": "Aplikasi Dating Chat, Voice Call, VC, Live & Random Match (Capacitor + Firebase + Agora)",
+  "version": "1.2.0",
+  "description": "Aplikasi Dating Chat, Voice Call, VC, Live, Random Match, Virtual Gift & Revenue Share Owner (Capacitor + Firebase + Agora)",
   "main": "www/index.html",
   "scripts": {
     "build": "echo 'Static web ready'"
